@@ -10,9 +10,19 @@ export function formatResult(x) {
   if (x.指令号 != null) parts.push(`指令 ${x.指令号}`);
   if (x.中点 != null) parts.push(`中点 ${x.中点}`);
   if (x.对齐 != null) parts.push(x.对齐 ? "合缝" : "撕裂");
+  if (x.软限) parts.push(`软限[${x.软限.join(",")}]`);
+  if (x.生效口) {
+    const z = { immediate: "立即约束现角", newcmd: "只约束新令" }[x.生效口] || x.生效口;
+    parts.push(`改限口 ${z}`);
+  }
+  if (x.档名) parts.push(String(x.档名));
+  if (x.改前角 != null) parts.push(`改前角 ${Number(x.改前角).toFixed(1)}`);
+  if (x.第一帧角 != null) parts.push(`第一帧角 ${Number(x.第一帧角).toFixed(1)}`);
+  if (x.新界) parts.push(`新界[${x.新界.join(",")}]`);
   if (x.轴数 != null) parts.push(`轴 ${x.轴数}`);
   if (x.未完指令 != null) parts.push(`未完令 ${x.未完指令}`);
   if (x.急停 != null) parts.push(x.急停 ? "急停中" : "急停松开");
+  if (Array.isArray(x.改限账) && x.改限账.length) parts.push(`改限账 ${x.改限账.length} 条`);
   if (x.soft_limit) parts.push(`软限 ${x.soft_limit}`);
   if (x.speed_cap) parts.push(`限速 ${x.speed_cap}`);
   if (x.engaged != null) parts.push(x.engaged ? `急停·${x.reason || ""}` : "急停松开");

@@ -103,3 +103,43 @@ def events():
 @router.get("/安切合缝")
 def verify():
     return m.verify()
+
+
+# ───────── 软限改限域 ─────────
+@router.get("/改限口")
+def limit_port_get():
+    return m.get_limit_port()
+
+
+@router.post("/改限口")
+def limit_port_set(body: dict = Body(...)):
+    return m.set_limit_port(str(body.get("生效口", body.get("effect", ""))).strip())
+
+
+@router.post("/改限入口")
+def limit_open(body: dict = Body(...)):
+    axis_id = str(body["轴线"]) if "轴线" in body else str(body.get("axis_id"))
+    return m.start_limit_change(
+        axis_id, float(body["新下限"]), float(body["新上限"]), str(body.get("夹具", ""))
+    )
+
+
+@router.post("/改限入口/夹具")
+def limit_fixture(body: dict = Body(...)):
+    axis_id = str(body["轴线"]) if "轴线" in body else str(body.get("axis_id"))
+    return m.start_limit_fixture(str(body.get("夹具", "tight-max-jia")), axis_id)
+
+
+@router.post("/改限入口/确认")
+def limit_confirm():
+    return m.confirm_limit_change()
+
+
+@router.post("/改限入口/撤销")
+def limit_abort():
+    return m.abort_limit_change()
+
+
+@router.get("/改限账")
+def limit_changes():
+    return {"生效口": m.get_limit_port()["生效口"], "账": m.list_limit_changes()}

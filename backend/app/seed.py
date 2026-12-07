@@ -4,6 +4,8 @@ from app.db import db, one, log
 
 def seed_if_empty() -> None:
     with db() as con:
+        if not one(con, "SELECT id FROM limit_port LIMIT 1"):
+            con.execute("INSERT INTO limit_port(id, effect) VALUES (1, 'immediate')")
         if one(con, "SELECT id FROM axes LIMIT 1"):
             return
         axes = [

@@ -58,7 +58,49 @@ CREATE TABLE IF NOT EXISTS events (
   kind TEXT NOT NULL,
   detail TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS limit_port (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  effect TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS limit_pending (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  axis_id TEXT NOT NULL,
+  new_soft_min REAL NOT NULL,
+  new_soft_max REAL NOT NULL,
+  pre_pos REAL NOT NULL,
+  fixture TEXT DEFAULT '',
+  opened_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS limit_changes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL DEFAULT (datetime('now')),
+  axis_id TEXT NOT NULL,
+  effect TEXT NOT NULL,
+  old_soft_min REAL NOT NULL,
+  old_soft_max REAL NOT NULL,
+  new_soft_min REAL NOT NULL,
+  new_soft_max REAL NOT NULL,
+  pre_pos REAL NOT NULL,
+  first_pos REAL NOT NULL,
+  clamped INTEGER NOT NULL,
+  base_cmd_id INTEGER NOT NULL DEFAULT 0,
+  note TEXT DEFAULT ''
+);
 '''
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    """Add columns that earlier snapshots of the schema did not have."""
+    want = {
+        "limit_changes": {"base_cmd_id": "INTEGER NOT NULL DEFAULT 0"},
+        "limit_pending": {},
+        "limit_port": {},
+    }
+    for table, cols in want.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})").fetchall()}
+        for name, ddl in cols.items():
+            if name not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
 
 
 def connect() -> sqlite3.Connection:
@@ -66,6 +108,7 @@ def connect() -> sqlite3.Connection:
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
 
 

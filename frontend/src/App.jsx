@@ -3,6 +3,7 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import Axes from "./pages/Axes";
 import Commands from "./pages/Commands";
 import Policy from "./pages/Policy";
+import LimitChange from "./pages/LimitChange";
 import Jog from "./pages/Jog";
 import Segments from "./pages/Segments";
 import Estop from "./pages/Estop";
@@ -17,6 +18,7 @@ const links = [
   ["/", "轴册"],
   ["/commands", "指令槽"],
   ["/policy", "限幅钉"],
+  ["/limit", "改限入口"],
   ["/jog", "点动手"],
   ["/segments", "轨迹段"],
   ["/estop", "急停柱"],
@@ -50,6 +52,7 @@ export default function App() {
           <Route path="/" element={<Axes />} />
           <Route path="/commands" element={<Commands />} />
           <Route path="/policy" element={<Policy />} />
+          <Route path="/limit" element={<LimitChange />} />
           <Route path="/jog" element={<Jog />} />
           <Route path="/segments" element={<Segments />} />
           <Route path="/estop" element={<Estop />} />

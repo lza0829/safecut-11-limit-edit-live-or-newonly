@@ -35,4 +35,11 @@ export const api = {
   events: () => req("/事记卷"),
   verify: () => req("/安切合缝"),
   health: () => req("/健康"),
+  limitPort: () => req("/改限口"),
+  setLimitPort: (effect) => req("/改限口", { method: "POST", body: JSON.stringify({ 生效口: effect }) }),
+  limitOpen: (body) => req("/改限入口", { method: "POST", body: JSON.stringify(body) }),
+  limitFixture: (body) => req("/改限入口/夹具", { method: "POST", body: JSON.stringify(body) }),
+  limitConfirm: () => req("/改限入口/确认", { method: "POST", body: "{}" }),
+  limitAbort: () => req("/改限入口/撤销", { method: "POST", body: "{}" }),
+  limitLedger: () => req("/改限账"),
 };
